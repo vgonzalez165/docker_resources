@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: db_odoo20
+    ports:
+      - '5432:5432'
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=paso
+    volumes:
+      - ./data/dataPG:/var/lib/postgresql/data
+    networks:
+      - shared-network
+
+  odoo:
+    image: odoo:20.0
+    container_name: odoo_20
+    environment:
+      - HOST=postgres
+      - USER=odoo
+      - PASSWORD=paso
+    ports:
+      - '8069:8069'
+    volumes:
+      - ./data/addons:/mnt/extra-addons
+      - ./data/filestore:/var/lib/odoo/filestore
+    depends_on:
+      - postgres
+    command: --dev=all
+    networks:
+      - shared-network
+
+networks:
+  shared-network:
+    external: true
